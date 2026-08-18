@@ -64,6 +64,28 @@ Each released tranche is directed by community vote. The vote is conducted off-c
 | Growth and Operations | 1% | Adjustable via Annual Tax Vote |
 | Core Development | 1% | Fixed permanently, cannot be changed by governance |
 
+## Transaction Tax and Routing
+
+7SEVYN is a fee-on-transfer token. The 7% tax applies to every transfer between non-exempt addresses, including wallet-to-wallet transfers, not only to buys and sells. There is no separate sell tax and the fee logic is symmetric.
+
+Fee values are verifiable via the Read Contract tab on BSCScan: `feeReflectionBP` 300, `feeLPBP` 200, `feeMarketingBP` 100, `FEE_SALARIES_BP` 100.
+
+**Routing matters.** A direct swap against the PancakeSwap V2 7SEVYN/WBNB pair (`0xDfc1CC4b6603A1D80B34d2B389Db5B8DfE39D6b0`) is a single transfer and costs the intended 7%. A purchase routed through an intermediary contract, as some aggregators and automated routers do, involves two taxed transfers and costs approximately 14% or more before any router platform fee. Prefer the direct pair.
+
+**Note on third party scanners.** Automated scanners reporting an effective sell cost above 7% are combining the tax with price impact and any SwapBack event in the same transaction, not detecting a hidden tax.
+
+### What is enforced in code
+
+- The 10% total tax ceiling (`MAX_TOTAL_FEE_BP`) cannot be exceeded
+- The 1% core development allocation (`FEE_SALARIES_BP`) is a constant and cannot be changed by anyone
+- Any change to the adjustable allocations requires at least 365 days since the previous change
+- There is no mint function
+- The contract is not a proxy and cannot be upgraded
+
+### What is a governance commitment
+
+The reflection, liquidity, and growth allocations are mutable within the 10% ceiling and the 365-day gate. The project commits that any change is set by the annual community vote and executed by the 2-of-3 multisig. The vote itself is off-chain and is not enforced by the token contract.
+
 ## Annual Tax Vote
 
 Once per year, every eligible wallet votes to set the tax rate for the following 12 months. Equal-weight model: one wallet, one vote regardless of holdings. Result executed on-chain by project multisig.
@@ -100,8 +122,8 @@ The vote itself is conducted off-chain. The token contract does not contain voti
 
 ## Links
 
-- **Website:** https://www.7sevyncrypto.com
-- **Verified Facts:** https://www.7sevyncrypto.com/facts
-- **Whitepaper:** https://7sevyncrypto.com/7SEVYN_Whitepaper_V14_1_Final.pdf
+- **Website:** https://7sevyncrypto.com
+- **Verified Facts:** https://7sevyncrypto.com/facts
+- **Whitepaper:** https://7sevyncrypto.com/7SEVYN_Whitepaper_V15_Final.pdf
 - **DEXScreener:** https://dexscreener.com/bsc/0xdfc1cc4b6603a1d80b34d2b389db5b8dfe39d6b0
 - **PancakeSwap:** https://pancakeswap.finance/swap?outputCurrency=0x082c818a0bc956d6E7d1EBdBe89D3a24806B1484
