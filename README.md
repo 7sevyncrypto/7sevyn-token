@@ -64,15 +64,11 @@ Each released tranche is directed by community vote. The vote is conducted off-c
 | Growth and Operations | 1% | Adjustable via Annual Tax Vote |
 | Core Development | 1% | Fixed permanently, cannot be changed by governance |
 
-## Transaction Tax and Routing
+## Transaction Tax
 
 7SEVYN is a fee-on-transfer token. The 7% tax applies to every transfer between non-exempt addresses, including wallet-to-wallet transfers, not only to buys and sells. There is no separate sell tax and the fee logic is symmetric.
 
 Fee values are verifiable via the Read Contract tab on BSCScan: `feeReflectionBP` 300, `feeLPBP` 200, `feeMarketingBP` 100, `FEE_SALARIES_BP` 100.
-
-**Routing matters.** A direct swap against the PancakeSwap V2 7SEVYN/WBNB pair (`0xDfc1CC4b6603A1D80B34d2B389Db5B8DfE39D6b0`) is a single transfer and costs the intended 7%. A purchase routed through an intermediary contract, as some aggregators and automated routers do, involves two taxed transfers and costs approximately 14% or more before any router platform fee. Prefer the direct pair.
-
-**Note on third party scanners.** Automated scanners reporting an effective sell cost above 7% are combining the tax with price impact and any SwapBack event in the same transaction, not detecting a hidden tax.
 
 ### What is enforced in code
 
