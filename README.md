@@ -21,7 +21,7 @@ Initial allocation at launch, June 1, 2026:
 
 | Allocation | Percentage | Tokens | Notes |
 |---|---|---|---|
-| Developer Wallet | 7% | 5,390,000,000 | Locked 6 months |
+| Developer Wallet | 7% | 5,390,000,000 | Sell function with 24 hour notice and 4% cap. See Developer Wallet below |
 | Liquidity Pool | 7% | 5,390,000,000 | Locked until June 1, 2027 |
 | Community Reserve | 7% | 5,390,000,000 | Governance-directed |
 | Community Vesting | 79% | 60,830,000,000 | Locked until 2031, see below |
@@ -31,11 +31,11 @@ The 79% community allocation is the portion that was placed into vesting on July
 
 ## Community Vesting
 
-On July 28, 2026 the 79% community allocation was placed in a UNCX vesting contract. Total supply is unchanged at 77,000,000,000. Nothing was minted and nothing was burned.
+On July 28, 2026 the 79% community allocation was placed in a UNCX vesting contract. Total supply is unchanged at 77,000,000,000. Nothing was minted.
 
 - **Amount Locked:** 60,861,000,000 tokens
 - **Locker:** UNCX Network, Vest ID 620
-- **Network:** BNB Smart Chain
+- **Network:** Binance Smart Chain
 - **Vesting Contract:** 0x7f3f9f4ED8987B78adC448a840169A0FD5AFFAAB
 - **Recipient:** Community Reserve (0x3CC7fDaed5956200d1a536eBDCccd73dA04fD88d)
 - **Schedule:** 16 equal releases of 3,803,812,500 tokens
@@ -77,10 +77,17 @@ Fee values are verifiable via the Read Contract tab on BSCScan: `feeReflectionBP
 - Any change to the adjustable allocations requires at least 365 days since the previous change
 - There is no mint function
 - The contract is not a proxy and cannot be upgraded
+- The Developer Wallet cannot be granted fee exemption
+- The Fair Access limits cannot be set below 0.1% of supply per transfer and 0.2% of supply per wallet
+- The Developer Wallet sell function requires an on-chain announcement at least 24 hours before each sale and limits each sale to 4% of the wallet balance
 
 ### What is a governance commitment
 
 The reflection, liquidity, and growth allocations are mutable within the 10% ceiling and the 365-day gate. The project commits that any change is set by the annual community vote and executed by the 2-of-3 multisig. The vote itself is off-chain and is not enforced by the token contract.
+
+The Fair Access limits can be raised. The project commits that they will not be reduced below their launch values and that they will be raised only by holder vote.
+
+The founding team commits to selling Developer Wallet tokens only through the contract sell function, indefinitely.
 
 ## Annual Tax Vote
 
@@ -90,18 +97,38 @@ The vote itself is conducted off-chain. The token contract does not contain voti
 
 ## Security
 
-- **Audit:** Moogle Labs, April 2026. 14 findings identified, all 14 resolved. [Full report](https://github.com/7sevyncrypto/7sevyn-token/blob/main/Moogle_Labs_Audit_7SEVYN_v1.1_Final.pdf)
+- **Audit:** Moogle Labs, April 2026. [Full report](https://github.com/7sevyncrypto/7sevyn-token/blob/main/Moogle_Labs_Audit_7SEVYN_v1.1_Final.pdf)
 - **Liquidity Lock:** UNCX Network, locked until June 1, 2027
 - **LP Lock Certificate:** https://app.uncx.network/lockers/manage/lockers-v2?service=edit&locker=0xc765bddb93b0d1c1a88282ba0fa6b2d00e3e0c83&pool=0xDfc1CC4b6603A1D80B34d2B389Db5B8DfE39D6b0&lock=0&index=0&wallet=0x4214d9F164358DaF690fF3dac293965696f4840C&chain=56
 - **Community Vesting Lock:** UNCX Network, Vest ID 620, locked until July 28, 2031
 - **Contract Ownership:** 2-of-3 multisig Governance Safe
-- **Developer wallet fee exemption:** Permanently blocked at contract level
+- **Contract Source:** Verified on BSCScan and published in this repository
 
-## Anti-Whale Protections
+## Fair Access Limits
 
-- **Maximum transaction:** 0.5% of supply (385,000,000 tokens)
-- **Maximum wallet:** 1% of supply (770,000,000 tokens)
-- **Developer wallet:** Locked 6 months, maximum 4% per sell, 24 hour announcement required
+- **Maximum wallet holding:** 1% of supply (770,000,000 tokens). A purchase or transfer that would take a wallet above this amount is rejected by the contract
+- **Maximum wallet to wallet transfer:** 0.5% of supply (385,000,000 tokens)
+
+The 0.5% limit applies to transfers between wallets. It does not apply to buys and sells through the liquidity pool. Buys are limited by the 1% wallet maximum. Because no ordinary wallet can hold more than 1%, no ordinary wallet can sell more than 1% of supply in a single transaction.
+
+Project wallets, the community vesting contract, the liquidity pool and the token contract are exempt from these limits so that the token can operate. The exempt list can be read from the contract with `isLimitExempt`.
+
+The contract sets a floor. The limits can never be set below 0.1% per transfer and 0.2% per wallet.
+
+## Developer Wallet
+
+7% of the total supply (5,390,000,000 tokens) was allocated to the Developer Wallet at launch. The wallet address is public.
+
+The contract includes a sell function built for this wallet, `announceDevSell` followed by `executeDevSell`. Sales made through that function follow rules enforced in code:
+
+- No sale was possible during the first six months after deployment
+- Each sale must be announced on-chain at least 24 hours before it can be executed
+- Each sale is limited to 4% of the wallet balance
+- Every announcement and sale is recorded on-chain
+
+These rules apply to the sell function. They do not apply to ordinary transfers from the wallet. The founding team commits to selling Developer Wallet tokens only through this function, indefinitely. Because the wallet is public, anyone can confirm this at any time.
+
+The Developer Wallet cannot be granted fee exemption. This is enforced in code and cannot be changed by the owner. An ordinary transfer or sale from the wallet pays the full transaction tax. Sales made through the sell function are carried out by the contract itself, which is exempt, so those sales are not taxed.
 
 ## Operational Wallets
 
@@ -110,16 +137,16 @@ The vote itself is conducted off-chain. The token contract does not contain voti
 | Governance Multisig | 0x2D10B1B34099D3B2B9CeCb7Fd849ee7fdD374f98 |
 | Growth and Operations | 0x6Daf96Aa80d50164ED6AE3FaFfc1543AB0715979 |
 | Core Development | 0xca9070A4c588d226E5a2d67fA1b88eEA09a39201 |
-| Developer (Locked 6mo) | 0x7027217dd9E1aC8f586A3F3D0ecACb0E66648D73 |
+| Developer Wallet | 0x7027217dd9E1aC8f586A3F3D0ecACb0E66648D73 |
 | Community Reserve | 0x3CC7fDaed5956200d1a536eBDCccd73dA04fD88d |
 | UNCX Vesting Contract | 0x7f3f9f4ED8987B78adC448a840169A0FD5AFFAAB |
 | Deployer | 0x4214d9F164358DaF690fF3dac293965696f4840C |
-| PancakeSwap Pair | 0xDfc1CC4b6603A1D80B34d2B389Db5B8DfE39D6b0 |
+| Pancake Pair | 0xDfc1CC4b6603A1D80B34d2B389Db5B8DfE39D6b0 |
 
 ## Links
 
 - **Website:** https://7sevyncrypto.com
 - **Verified Facts:** https://7sevyncrypto.com/facts
-- **Whitepaper:** https://7sevyncrypto.com/7SEVYN_Whitepaper_V15_Final.pdf
+- **Whitepaper:** https://7sevyncrypto.com/7SEVYN_Whitepaper_V16_Final.pdf
 - **DEXScreener:** https://dexscreener.com/bsc/0xdfc1cc4b6603a1d80b34d2b389db5b8dfe39d6b0
-- **PancakeSwap:** https://pancakeswap.finance/swap?outputCurrency=0x082c818a0bc956d6E7d1EBdBe89D3a24806B1484
+- **Buy on Pancake:** https://pancake.xyz/swap?chain=bsc&inputCurrency=BNB&outputCurrency=0x082c818a0bc956d6E7d1EBdBe89D3a24806B1484
